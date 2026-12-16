@@ -1,0 +1,31 @@
+{
+  "name": "shater-hassan",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "add-t": "node locales/scripts/add-translation.js",
+    "del-t": "node locales/scripts/delete-translation.js"
+  },
+  "packageManager": "yarn@4.19.0",
+  "dependencies": {
+    "framer-motion": "^12.23.26",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.0.9"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@svgr/webpack": "^8.1.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  }
+}

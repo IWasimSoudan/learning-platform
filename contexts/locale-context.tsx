@@ -1,14 +1,43 @@
 'use client';
 
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { Locale } from '@/lib/locale';
 
-const LocaleContext = createContext<Locale>('ar');
+type LocaleContextValue = {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+};
 
-export function LocaleProvider({ locale, children }: { locale: Locale; children: React.ReactNode }) {
-  return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
+const LocaleContext = createContext<LocaleContextValue>({
+  locale: 'ar',
+  setLocale: () => undefined,
+});
+
+export function LocaleProvider({ children }: { children: React.ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>('ar');
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem('locale');
+    if (saved === 'en' || saved === 'ar') setLocaleState(saved);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+  }, [locale]);
+
+  function setLocale(next: Locale) {
+    window.localStorage.setItem('locale', next);
+    setLocaleState(next);
+  }
+
+  return <LocaleContext.Provider value={{ locale, setLocale }}>{children}</LocaleContext.Provider>;
 }
 
 export function useLocale() {
-  return useContext(LocaleContext);
+  return useContext(LocaleContext).locale;
+}
+
+export function useSetLocale() {
+  return useContext(LocaleContext).setLocale;
 }

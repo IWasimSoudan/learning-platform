@@ -1,7 +1,5 @@
 import { Cairo, Nunito, Readex_Pro } from 'next/font/google';
 import { shellTranslations as arShell } from '@/locales/translations/ar/shell';
-import { shellTranslations as enShell } from '@/locales/translations/en/shell';
-import { getLocale } from '@/lib/locale';
 import AppProviders from '@/providers/app-providers';
 import type { Metadata } from 'next';
 import './globals.css';
@@ -24,19 +22,13 @@ const readex = Readex_Pro({
   variable: '--font-readex',
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
-  const copy = locale === 'ar' ? arShell : enShell;
-  return { title: copy.appName };
-}
+export const metadata: Metadata = { title: arShell.appName };
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const locale = await getLocale();
-
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={`${cairo.variable} ${nunito.variable} ${readex.variable}`}>
+    <html lang="ar" dir="rtl" className={`${cairo.variable} ${nunito.variable} ${readex.variable}`}>
       <body className="min-h-screen bg-body font-sans text-foreground antialiased">
-        <AppProviders locale={locale}>{children}</AppProviders>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

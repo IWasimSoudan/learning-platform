@@ -1,14 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
-import { useLoading } from '@/contexts/loading-context';
-import { useLocale } from '@/contexts/locale-context';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+import { useLocale, useSetLocale } from '@/contexts/locale-context';
 import { useToast } from '@/contexts/toast-context';
 import type { ShellTranslations } from '@/locales/translations/en/shell';
 import { useTranslations } from '@/locales/hooks/useTranslations';
-import { setLocale } from '@/lib/set-locale';
 import type { Locale } from '@/lib/locale';
 import { useProgress } from '@/lib/progress/store';
 import { chime } from '@/lib/sound';
@@ -23,16 +21,14 @@ const links = [
 
 export default function AppHeader() {
   const pathname = usePathname();
-  const router = useRouter();
   const locale = useLocale();
+  const setLocale = useSetLocale();
   const { t } = useTranslations<ShellTranslations>('shell');
   const points = useProgress((state) => state.points);
   const soundOn = useProgress((state) => state.soundOn);
   const toggleSound = useProgress((state) => state.toggleSound);
   const reset = useProgress((state) => state.reset);
-  const { setLoading } = useLoading();
   const { show } = useToast();
-  const [pending, start] = useTransition();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   if (!t) return null;
@@ -40,12 +36,7 @@ export default function AppHeader() {
   function choose(next: Locale) {
     if (next === locale) return;
     chime('tap');
-    start(async () => {
-      setLoading(true);
-      await setLocale(next);
-      router.refresh();
-      setLoading(false);
-    });
+    setLocale(next);
   }
 
   return (
@@ -75,10 +66,10 @@ export default function AppHeader() {
         </nav>
         <div className="ms-auto flex items-center gap-2">
           <div dir="ltr" className="flex items-center rounded-full border border-border bg-surface p-1 text-sm font-bold">
-            <button type="button" disabled={pending} onClick={() => choose('en')} className={`rounded-full px-2 py-1 ${locale === 'en' ? 'bg-primary text-primary-fg' : 'text-muted'}`} aria-pressed={locale === 'en'}>
+            <button type="button" onClick={() => choose('en')} className={`rounded-full px-2 py-1 ${locale === 'en' ? 'bg-primary text-primary-fg' : 'text-muted'}`} aria-pressed={locale === 'en'}>
               {t.english}
             </button>
-            <button type="button" disabled={pending} onClick={() => choose('ar')} className={`rounded-full px-2 py-1 ${locale === 'ar' ? 'bg-primary-soft text-foreground' : 'text-muted'}`} aria-pressed={locale === 'ar'}>
+            <button type="button" onClick={() => choose('ar')} className={`rounded-full px-2 py-1 ${locale === 'ar' ? 'bg-primary-soft text-foreground' : 'text-muted'}`} aria-pressed={locale === 'ar'}>
               {t.arabic}
             </button>
           </div>
